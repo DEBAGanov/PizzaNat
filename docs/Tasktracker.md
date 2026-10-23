@@ -8,6 +8,25 @@
 
 ## Новые задачи
 
+## 🟠 Лиды "детский день рождения" с сайта (отдельно от заказов пиццы)
+- **Статус**: [x] Завершена (backend + frontend готовы; требуется деплой + env `MAX_ADMIN_CHAT_ID`/токены уже настроены)
+- **Дата**: 2026-10-23
+- **Приоритет**: 🟠 Высокий
+- **Описание**: Заявки с детских SEO-страниц (`KidsPageTemplate`) и лендинга `v1/zelenodolsk`
+  теперь сохраняются в БД (`kids_birthday_leads`) и уходят администраторам в MAX и Telegram
+  admin-боты отдельно от пиццерийных заказов, с меткой "🎈 ЗАЯВКА ДР (ИГРОВАЯ)". На фронте
+  добавлена форма сбора имени/телефона, трекается цель Метрики `Lead_igrovaya`.
+- **Файлы backend**: `entity/KidsBirthdayLead.java`, `event/KidsBirthdayLeadEvent.java`,
+  `repository/KidsBirthdayLeadRepository.java`, `service/KidsBirthdayLeadService.java`,
+  `controller/KidsBirthdayLeadController.java`, `model/dto/KidsBirthdayLeadRequest.java`,
+  `model/dto/KidsBirthdayLeadResponse.java`, `db/migration/V25__create_kids_birthday_leads.sql`,
+  `service/RateLimitService.java` (тип `KIDS_LEAD`), `service/MaxAdminNotificationService.java`,
+  `service/AdminBotService.java`.
+- **Файлы frontend** (`PizzaNatWeb`): `services/kidsBirthdayLeadApi.ts`,
+  `components/seo/KidsPageTemplate.tsx`, `pages/landing-v1/ZelenodolskBirthdayLanding.tsx`.
+- **Следующие шаги**: задеплоить обе части, создать цель `Lead_igrovaya` в интерфейсе
+  Яндекс.Метрики (счётчик 103585127), проверить реальную отправку на проде.
+
 ## 🚨 КРИТИЧЕСКАЯ ЗАДАЧА: Исправление доступа к Telegram Mini App в продакшне
 - **Статус**: ❌ Не началась
 - **Дата**: 2025-01-27  

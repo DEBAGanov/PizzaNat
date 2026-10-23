@@ -28,6 +28,9 @@ public class RateLimitService {
     @Value("${telegram.auth.rate.limit.per.hour:5}")
     private Integer telegramRateLimitPerHour;
 
+    @Value("${leads.kids.rate.limit.per.hour:3}")
+    private Integer kidsLeadRateLimitPerHour;
+
     /**
      * Типы rate limiting
      */
@@ -35,7 +38,8 @@ public class RateLimitService {
         SMS_SEND("sms_send"),
         SMS_VERIFY("sms_verify"),
         TELEGRAM_INIT("telegram_init"),
-        TELEGRAM_VERIFY("telegram_verify");
+        TELEGRAM_VERIFY("telegram_verify"),
+        KIDS_LEAD("kids_lead");
 
         private final String key;
 
@@ -200,6 +204,8 @@ public class RateLimitService {
             case TELEGRAM_INIT:
             case TELEGRAM_VERIFY:
                 return telegramRateLimitPerHour;
+            case KIDS_LEAD:
+                return kidsLeadRateLimitPerHour;
             default:
                 return 5; // Значение по умолчанию
         }

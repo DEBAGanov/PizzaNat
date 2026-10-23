@@ -1,5 +1,42 @@
 # PizzaNat - Дневник наблюдений
 
+## 2026-10-23 - Лиды "детский день рождения" с сайта, отдельно от заказов пиццы
+
+### Наблюдения
+- Детские SEO-страницы (`KidsPageTemplate`) и лендинг `v1/zelenodolsk` раньше вообще
+  не отправляли заявки на backend - только открывали WhatsApp со ссылкой или просили
+  позвонить/написать в VK. Реальной записи заявки нигде не оставалось.
+- Нужно было отделить эти заявки от пиццерийных заказов (`Order`), но доставить их
+  тем же администраторам тем же способом - в MAX и Telegram admin-боты.
+
+### Решения
+1. Новая сущность `KidsBirthdayLead` (таблица `kids_birthday_leads`, миграция `V25`),
+   полностью отдельная от `Order`/`Cart`.
+2. Публичный эндпоинт `POST /api/v1/public/leads/kids-birthday` (без авторизации,
+   покрыт whitelist `/api/v1/public/**` в `SecurityConfig`) - `KidsBirthdayLeadController`
+   → `KidsBirthdayLeadService`.
+3. Rate limiting по номеру телефона через существующий `RateLimitService`
+   (добавлен тип `RateLimitType.KIDS_LEAD`, свойство `leads.kids.rate.limit.per.hour`).
+4. Сохранение лида публикует `KidsBirthdayLeadEvent`, на который подписаны два
+   независимых обработчика:
+   - `MaxAdminNotificationService.handleKidsBirthdayLeadEvent` → шлёт в тот же
+     `adminChatId` MAX, что и уведомления о заказах, с меткой "🎈 ЗАЯВКА ДР (ИГРОВАЯ)".
+   - `AdminBotService.handleKidsBirthdayLeadEvent` → шлёт всем активным
+     `TelegramAdminUser` в Telegram admin-бот.
+5. Фронтенд (`PizzaNatWeb`): добавлена компактная форма (имя+телефон) в
+   `KidsPageTemplate` для всех детских SEO-страниц, и реальный POST на backend
+   в форме/квизе/попапе лендинга `ZelenodolskBirthdayLanding` (с сохранением
+   WhatsApp-фоллбэка как было). Цель Яндекс.Метрики `Lead_igrovaya` трекается
+   при успешной отправке лида с любой из этих точек.
+
+### Проблемы
+- Часть этой реализации была начата в более раннем контексте той же сессии и не
+  закоммичена - при повторном анализе задачи чуть не создал дублирующую сущность
+  `Lead`; перед стартом новой похожей задачи стоит сначала проверять `git status`
+  на незакоммиченные файлы.
+
+---
+
 ## 2026-03-28 - MAX User Bot - полноценный функционал как в Telegram
 
 ### Наблюдения

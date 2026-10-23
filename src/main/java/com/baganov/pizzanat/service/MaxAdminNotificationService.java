@@ -1,10 +1,12 @@
 package com.baganov.pizzanat.service;
 
 import com.baganov.pizzanat.config.MaxBotConfig;
+import com.baganov.pizzanat.entity.KidsBirthdayLead;
 import com.baganov.pizzanat.entity.Order;
 import com.baganov.pizzanat.entity.OrderItem;
 import com.baganov.pizzanat.entity.Payment;
 import com.baganov.pizzanat.entity.DeliveryLocation;
+import com.baganov.pizzanat.event.KidsBirthdayLeadEvent;
 import com.baganov.pizzanat.event.NewOrderEvent;
 import com.baganov.pizzanat.event.OrderStatusChangedEvent;
 import com.baganov.pizzanat.entity.OrderPaymentStatus;
@@ -123,6 +125,60 @@ public class MaxAdminNotificationService {
         } catch (Exception e) {
             log.error("❌ Failed to send MAX status change notification: {}", e.getMessage());
         }
+    }
+
+    /**
+     * Обработчик события нового лида "детский день рождения" с сайта.
+     * Отдельная заявка от заказов пиццы — отправляется в тот же админский чат MAX
+     * с чёткой меткой, чтобы не путать с заказами.
+     */
+    @EventListener
+    @Async
+    public void handleKidsBirthdayLeadEvent(KidsBirthdayLeadEvent event) {
+        if (!maxBotConfig.isAdminEnabled()) {
+            log.debug("MAX admin notifications disabled");
+            return;
+        }
+
+        try {
+            KidsBirthdayLead lead = event.getLead();
+            log.info("🎈 MAX: Получено событие о новом лиде 'детский день рождения' #{}", lead.getId());
+
+            String message = formatKidsBirthdayLeadMessage(lead);
+            sendMessageToMaxChat(message, null, null);
+            log.info("✅ MAX admin notification sent for kids birthday lead: {}", lead.getId());
+        } catch (Exception e) {
+            log.error("❌ Failed to send MAX kids birthday lead notification: {}", e.getMessage());
+        }
+    }
+
+    /**
+     * Форматирование сообщения о новом лиде "детский день рождения"
+     */
+    private String formatKidsBirthdayLeadMessage(KidsBirthdayLead lead) {
+        StringBuilder sb = new StringBuilder();
+
+        sb.append("🎈 **ЗАЯВКА ДР (ИГРОВАЯ)** 🎈\n\n");
+        sb.append("🕐 **Время заявки:** ").append(LocalDateTime.now().format(TIME_FORMATTER)).append("\n\n");
+
+        sb.append("📞 **КОНТАКТНЫЕ ДАННЫЕ**\n");
+        sb.append("Имя: ").append(escapeMarkdown(lead.getName() != null ? lead.getName() : "—")).append("\n");
+        sb.append("Телефон: ").append(escapeMarkdown(lead.getPhone())).append("\n\n");
+
+        if (lead.getCity() != null) {
+            sb.append("📍 **Город:** ").append(escapeMarkdown(lead.getCity())).append("\n");
+        }
+        if (lead.getQuizAge() != null) {
+            sb.append("🎂 **Возраст именинника:** ").append(escapeMarkdown(lead.getQuizAge())).append("\n");
+        }
+        if (lead.getSourcePage() != null) {
+            sb.append("🔗 **Страница:** ").append(escapeMarkdown(lead.getSourcePage())).append("\n");
+        }
+        if (lead.getComment() != null) {
+            sb.append("💬 **Комментарий:** ").append(escapeMarkdown(lead.getComment())).append("\n");
+        }
+
+        return sb.toString();
     }
 
     /**

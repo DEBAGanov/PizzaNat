@@ -6,6 +6,7 @@
  */
 package com.baganov.pizzanat.service;
 
+import com.baganov.pizzanat.entity.KidsBirthdayLead;
 import com.baganov.pizzanat.entity.Order;
 import com.baganov.pizzanat.entity.OrderItem;
 import com.baganov.pizzanat.entity.OrderStatus;
@@ -14,6 +15,7 @@ import com.baganov.pizzanat.entity.PaymentStatus;
 import com.baganov.pizzanat.entity.PaymentMethod;
 import com.baganov.pizzanat.entity.OrderPaymentStatus;
 import com.baganov.pizzanat.entity.OrderDisplayStatus;
+import com.baganov.pizzanat.event.KidsBirthdayLeadEvent;
 import com.baganov.pizzanat.event.NewOrderEvent;
 import com.baganov.pizzanat.event.PaymentAlertEvent;
 import java.time.temporal.ChronoUnit;
@@ -1157,6 +1159,78 @@ public class AdminBotService {
         } catch (Exception e) {
             log.error("❌ Ошибка обработки события нового заказа #{}: {}", event.getOrder().getId(), e.getMessage(), e);
         }
+    }
+
+    /**
+     * Обработчик события нового лида "детский день рождения" с сайта.
+     * Отдельная заявка от заказов пиццы — уходит всем активным администраторам.
+     */
+    @EventListener
+    @Async
+    public void handleKidsBirthdayLeadEvent(KidsBirthdayLeadEvent event) {
+        try {
+            KidsBirthdayLead lead = event.getLead();
+            log.info("🎈 Получено событие о новом лиде 'детский день рождения' #{}", lead.getId());
+            notifyAdminsAboutKidsBirthdayLead(lead);
+        } catch (Exception e) {
+            log.error("❌ Ошибка обработки события лида 'детский день рождения': {}", e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Уведомление всех администраторов о новом лиде "детский день рождения"
+     */
+    private void notifyAdminsAboutKidsBirthdayLead(KidsBirthdayLead lead) {
+        List<TelegramAdminUser> activeAdmins = adminUserRepository.findByIsActiveTrue();
+
+        if (activeAdmins.isEmpty()) {
+            log.warn("Нет активных администраторов для уведомления о лиде #{}", lead.getId());
+            return;
+        }
+
+        String message = formatKidsBirthdayLeadMessage(lead);
+
+        for (TelegramAdminUser admin : activeAdmins) {
+            try {
+                telegramAdminNotificationService.sendMessage(admin.getTelegramChatId(), message, true);
+                log.debug("Уведомление о лиде #{} отправлено администратору: {}", lead.getId(), admin.getUsername());
+            } catch (Exception e) {
+                log.error("Ошибка отправки уведомления о лиде администратору {}: {}", admin.getUsername(),
+                        e.getMessage());
+            }
+        }
+
+        log.info("Уведомление о лиде #{} отправлено {} администраторам", lead.getId(), activeAdmins.size());
+    }
+
+    /**
+     * Форматирование сообщения о новом лиде "детский день рождения"
+     */
+    private String formatKidsBirthdayLeadMessage(KidsBirthdayLead lead) {
+        StringBuilder sb = new StringBuilder();
+
+        sb.append("🎈 *ЗАЯВКА ДР (ИГРОВАЯ)* 🎈\n\n");
+        sb.append("🕐 *Время заявки:* ")
+                .append(LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm"))).append("\n\n");
+
+        sb.append("📞 *Контактные данные*\n");
+        sb.append("Имя: ").append(lead.getName() != null ? lead.getName() : "—").append("\n");
+        sb.append("Телефон: ").append(lead.getPhone()).append("\n\n");
+
+        if (lead.getCity() != null) {
+            sb.append("📍 Город: ").append(lead.getCity()).append("\n");
+        }
+        if (lead.getQuizAge() != null) {
+            sb.append("🎂 Возраст именинника: ").append(lead.getQuizAge()).append("\n");
+        }
+        if (lead.getSourcePage() != null) {
+            sb.append("🔗 Страница: ").append(lead.getSourcePage()).append("\n");
+        }
+        if (lead.getComment() != null) {
+            sb.append("💬 Комментарий: ").append(lead.getComment()).append("\n");
+        }
+
+        return sb.toString();
     }
 
     /**
