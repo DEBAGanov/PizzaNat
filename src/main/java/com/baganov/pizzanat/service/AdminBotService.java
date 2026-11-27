@@ -7,6 +7,7 @@
 package com.baganov.pizzanat.service;
 
 import com.baganov.pizzanat.entity.KidsBirthdayLead;
+import com.baganov.pizzanat.entity.LandingLeadType;
 import com.baganov.pizzanat.entity.Order;
 import com.baganov.pizzanat.entity.OrderItem;
 import com.baganov.pizzanat.entity.OrderStatus;
@@ -1162,23 +1163,23 @@ public class AdminBotService {
     }
 
     /**
-     * Обработчик события нового лида "детский день рождения" с сайта.
-     * Отдельная заявка от заказов пиццы — уходит всем активным администраторам.
+     * Обработчик события нового лида с сайта.
+     * Уходит всем активным администраторам с меткой типа заявки.
      */
     @EventListener
     @Async
     public void handleKidsBirthdayLeadEvent(KidsBirthdayLeadEvent event) {
         try {
             KidsBirthdayLead lead = event.getLead();
-            log.info("🎈 Получено событие о новом лиде 'детский день рождения' #{}", lead.getId());
+            log.info("Получено событие о новом лиде {} #{}", lead.getLeadType(), lead.getId());
             notifyAdminsAboutKidsBirthdayLead(lead);
         } catch (Exception e) {
-            log.error("❌ Ошибка обработки события лида 'детский день рождения': {}", e.getMessage(), e);
+            log.error("❌ Ошибка обработки события лида с сайта: {}", e.getMessage(), e);
         }
     }
 
     /**
-     * Уведомление всех администраторов о новом лиде "детский день рождения"
+     * Уведомление всех администраторов о новом лиде с сайта
      */
     private void notifyAdminsAboutKidsBirthdayLead(KidsBirthdayLead lead) {
         List<TelegramAdminUser> activeAdmins = adminUserRepository.findByIsActiveTrue();
@@ -1204,12 +1205,13 @@ public class AdminBotService {
     }
 
     /**
-     * Форматирование сообщения о новом лиде "детский день рождения"
+     * Форматирование сообщения о новом лиде с сайта
      */
     private String formatKidsBirthdayLeadMessage(KidsBirthdayLead lead) {
         StringBuilder sb = new StringBuilder();
+        boolean masterclass = lead.getLeadType() == LandingLeadType.MASTERCLASS_PIZZA;
 
-        sb.append("🎈 *ЗАЯВКА ДР (ИГРОВАЯ)* 🎈\n\n");
+        sb.append(masterclass ? "🍕 *МАСТЕР-КЛАСС ПИЦЦА* 🍕\n\n" : "🎈 *ЗАЯВКА ДР (ИГРОВАЯ)* 🎈\n\n");
         sb.append("🕐 *Время заявки:* ")
                 .append(LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm"))).append("\n\n");
 
@@ -1221,7 +1223,8 @@ public class AdminBotService {
             sb.append("📍 Город: ").append(lead.getCity()).append("\n");
         }
         if (lead.getQuizAge() != null) {
-            sb.append("🎂 Возраст именинника: ").append(lead.getQuizAge()).append("\n");
+            sb.append(masterclass ? "👥 Формат группы: " : "🎂 Возраст именинника: ")
+                    .append(lead.getQuizAge()).append("\n");
         }
         if (lead.getSourcePage() != null) {
             sb.append("🔗 Страница: ").append(lead.getSourcePage()).append("\n");

@@ -1,12 +1,13 @@
 /**
  * @file: KidsBirthdayLeadService.java
- * @description: Приём и сохранение лидов "детский день рождения" с фронтенда, отдельно от заказов пиццы
+ * @description: Приём и сохранение лидов с фронтенда, отдельно от заказов пиццы
  * @dependencies: KidsBirthdayLeadRepository, RateLimitService, KidsBirthdayLeadEvent
  * @created: 2026-10-23
  */
 package com.baganov.pizzanat.service;
 
 import com.baganov.pizzanat.entity.KidsBirthdayLead;
+import com.baganov.pizzanat.entity.LandingLeadType;
 import com.baganov.pizzanat.event.KidsBirthdayLeadEvent;
 import com.baganov.pizzanat.model.dto.KidsBirthdayLeadRequest;
 import com.baganov.pizzanat.repository.KidsBirthdayLeadRepository;
@@ -40,6 +41,7 @@ public class KidsBirthdayLeadService {
         rateLimitService.recordAttempt(normalizedPhone, RateLimitService.RateLimitType.KIDS_LEAD);
 
         KidsBirthdayLead lead = KidsBirthdayLead.builder()
+                .leadType(request.getLeadType() != null ? request.getLeadType() : LandingLeadType.KIDS_BIRTHDAY)
                 .name(blankToNull(request.getName()))
                 .phone(normalizedPhone)
                 .city(blankToNull(request.getCity()))
@@ -49,7 +51,7 @@ public class KidsBirthdayLeadService {
                 .build();
 
         lead = leadRepository.save(lead);
-        log.info("🎈 Новый лид 'детский день рождения' #{} со страницы {}", lead.getId(), lead.getSourcePage());
+        log.info("Новый лид {} #{} со страницы {}", lead.getLeadType(), lead.getId(), lead.getSourcePage());
 
         eventPublisher.publishEvent(new KidsBirthdayLeadEvent(this, lead));
         return true;

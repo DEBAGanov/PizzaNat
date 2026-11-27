@@ -1,10 +1,11 @@
 /**
  * @file: KidsBirthdayLeadRequest.java
- * @description: Запрос на создание лида "детский день рождения" с фронтенда (SEO-страницы, лендинг)
+ * @description: Запрос на создание лида с фронтенда (SEO-страницы, лендинги)
  * @created: 2026-10-23
  */
 package com.baganov.pizzanat.model.dto;
 
+import com.baganov.pizzanat.entity.LandingLeadType;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -15,6 +16,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class KidsBirthdayLeadRequest {
+
+    private LandingLeadType leadType;
 
     @Size(max = 255)
     private String name;

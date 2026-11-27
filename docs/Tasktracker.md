@@ -8,6 +8,24 @@
 
 ## Новые задачи
 
+## 🍕 Лиды «Мастер-класс пицца» с лендинга `/v1/master-klass`
+- **Статус**: [x] Завершена (backend + frontend готовы; требуется деплой обеих частей)
+- **Дата**: 2026-11-27
+- **Приоритет**: 🟠 Высокий
+- **Описание**: Форма мастер-класса отправляет `leadType=MASTERCLASS_PIZZA` через существующий
+  публичный канал лидов. Заявка сохраняется в БД и уходит администраторам в MAX и Telegram
+  с заголовком «🍕 МАСТЕР-КЛАСС ПИЦЦА 🍕», а не «ЗАЯВКА ДР (ИГРОВАЯ)».
+  После успешного submit пользователь автоматически переходит в MAX по ссылке
+  `https://max.ru/u/f9LHodD0cOKxpjw07EONyTZbGCq46uFIkZ3n57GttGEis2FFLNig0E_6gxA`.
+- **Совместимость**: `leadType` необязателен; старые формы и существующие записи используют
+  `KIDS_BIRTHDAY` по умолчанию. Миграция `V26__add_lead_type_to_kids_birthday_leads.sql`.
+- **Файлы frontend** (`PizzaNatWeb`): `services/kidsBirthdayLeadApi.ts`,
+  `pages/landing-v1/MasterclassPizzaLanding.tsx`.
+- **Проверки**: 4 focused unit-теста backend, TypeScript и production build frontend;
+  локальный browser flow с изолированным API подтверждает payload, HTTP 200 и последующий переход в MAX.
+- **Следующие шаги**: задеплоить backend и frontend, отправить одну контрольную заявку на проде
+  и проверить заголовок в админском чате MAX.
+
 ## 🟠 Лиды "детский день рождения" с сайта (отдельно от заказов пиццы)
 - **Статус**: [x] Завершена (backend + frontend готовы; требуется деплой + env `MAX_ADMIN_CHAT_ID`/токены уже настроены)
 - **Дата**: 2026-10-23

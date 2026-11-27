@@ -2,6 +2,7 @@ package com.baganov.pizzanat.service;
 
 import com.baganov.pizzanat.config.MaxBotConfig;
 import com.baganov.pizzanat.entity.KidsBirthdayLead;
+import com.baganov.pizzanat.entity.LandingLeadType;
 import com.baganov.pizzanat.entity.Order;
 import com.baganov.pizzanat.entity.OrderItem;
 import com.baganov.pizzanat.entity.Payment;
@@ -128,9 +129,8 @@ public class MaxAdminNotificationService {
     }
 
     /**
-     * Обработчик события нового лида "детский день рождения" с сайта.
-     * Отдельная заявка от заказов пиццы — отправляется в тот же админский чат MAX
-     * с чёткой меткой, чтобы не путать с заказами.
+     * Обработчик события нового лида с сайта.
+     * Отправляется в тот же админский чат MAX с меткой типа заявки.
      */
     @EventListener
     @Async
@@ -142,23 +142,24 @@ public class MaxAdminNotificationService {
 
         try {
             KidsBirthdayLead lead = event.getLead();
-            log.info("🎈 MAX: Получено событие о новом лиде 'детский день рождения' #{}", lead.getId());
+            log.info("MAX: Получено событие о новом лиде {} #{}", lead.getLeadType(), lead.getId());
 
             String message = formatKidsBirthdayLeadMessage(lead);
             sendMessageToMaxChat(message, null, null);
-            log.info("✅ MAX admin notification sent for kids birthday lead: {}", lead.getId());
+            log.info("✅ MAX admin notification sent for landing lead: {}", lead.getId());
         } catch (Exception e) {
-            log.error("❌ Failed to send MAX kids birthday lead notification: {}", e.getMessage());
+            log.error("❌ Failed to send MAX landing lead notification: {}", e.getMessage());
         }
     }
 
     /**
-     * Форматирование сообщения о новом лиде "детский день рождения"
+     * Форматирование сообщения о новом лиде с сайта
      */
     private String formatKidsBirthdayLeadMessage(KidsBirthdayLead lead) {
         StringBuilder sb = new StringBuilder();
+        boolean masterclass = lead.getLeadType() == LandingLeadType.MASTERCLASS_PIZZA;
 
-        sb.append("🎈 **ЗАЯВКА ДР (ИГРОВАЯ)** 🎈\n\n");
+        sb.append(masterclass ? "🍕 **МАСТЕР-КЛАСС ПИЦЦА** 🍕\n\n" : "🎈 **ЗАЯВКА ДР (ИГРОВАЯ)** 🎈\n\n");
         sb.append("🕐 **Время заявки:** ").append(LocalDateTime.now().format(TIME_FORMATTER)).append("\n\n");
 
         sb.append("📞 **КОНТАКТНЫЕ ДАННЫЕ**\n");
@@ -169,7 +170,8 @@ public class MaxAdminNotificationService {
             sb.append("📍 **Город:** ").append(escapeMarkdown(lead.getCity())).append("\n");
         }
         if (lead.getQuizAge() != null) {
-            sb.append("🎂 **Возраст именинника:** ").append(escapeMarkdown(lead.getQuizAge())).append("\n");
+            sb.append(masterclass ? "👥 **Формат группы:** " : "🎂 **Возраст именинника:** ")
+                    .append(escapeMarkdown(lead.getQuizAge())).append("\n");
         }
         if (lead.getSourcePage() != null) {
             sb.append("🔗 **Страница:** ").append(escapeMarkdown(lead.getSourcePage())).append("\n");

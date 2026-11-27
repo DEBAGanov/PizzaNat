@@ -1,6 +1,6 @@
 /**
  * @file: KidsBirthdayLeadEvent.java
- * @description: Событие создания нового лида "детский день рождения" (отдельно от заказов пиццы)
+ * @description: Событие создания нового лида с сайта (отдельно от заказов пиццы)
  * @dependencies: KidsBirthdayLead
  * @created: 2026-10-23
  */

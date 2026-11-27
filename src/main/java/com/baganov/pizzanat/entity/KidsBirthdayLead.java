@@ -1,6 +1,6 @@
 /**
  * @file: KidsBirthdayLead.java
- * @description: Лид с детских SEO-страниц / лендинга (детский день рождения), отдельно от заказов пиццы
+ * @description: Лид с SEO-страниц / лендингов, отдельно от заказов пиццы
  * @created: 2026-10-23
  */
 package com.baganov.pizzanat.entity;
@@ -24,6 +24,11 @@ public class KidsBirthdayLead {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "lead_type", nullable = false, length = 50)
+    @Builder.Default
+    private LandingLeadType leadType = LandingLeadType.KIDS_BIRTHDAY;
 
     @Column(name = "name")
     private String name;

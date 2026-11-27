@@ -1,6 +1,6 @@
 /**
  * @file: KidsBirthdayLeadController.java
- * @description: Публичный приём заявок "детский день рождения" с SEO-страниц и лендинга сайта,
+ * @description: Публичный приём заявок с SEO-страниц и лендингов сайта,
  *   полностью отдельно от заказов пиццы (Order/Cart)
  * @dependencies: KidsBirthdayLeadService
  * @created: 2026-10-23
@@ -23,12 +23,12 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/v1/public/leads/kids-birthday")
 @RequiredArgsConstructor
-@Tag(name = "Kids Birthday Leads", description = "Публичный приём заявок на детский день рождения (сайт)")
+@Tag(name = "Landing Leads", description = "Публичный приём заявок с лендингов сайта")
 public class KidsBirthdayLeadController {
 
     private final KidsBirthdayLeadService leadService;
 
-    @Operation(summary = "Отправить заявку на детский день рождения с сайта")
+    @Operation(summary = "Отправить заявку с лендинга сайта")
     @PostMapping
     public ResponseEntity<KidsBirthdayLeadResponse> submitLead(@Valid @RequestBody KidsBirthdayLeadRequest request) {
         boolean accepted = leadService.submitLead(request);
